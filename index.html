@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CardestCo — ระบบจัดการการ์ดครบวงจร</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,700;0,800;1,300&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#f4f4f8;
+  --bg2:#ffffff;
+  --bg3:#ebebf2;
+  --border:rgba(0,0,0,0.08);
+  --border2:rgba(0,0,0,0.14);
+  --text:#111111;
+  --text2:#555566;
+  --text3:#999aaa;
+  --accent:#6254e8;
+  --accent2:#7c6dfa;
+  --accent3:#a594fc;
+  --red:#c0392b;
+  --mono:'JetBrains Mono',monospace;
+}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:'Sarabun',sans-serif;font-weight:400;
+  line-height:1.7;overflow-x:hidden;
+}
+
+/* purple glow top */
+body::after{
+  content:'';position:fixed;
+  top:-30vh;left:50%;transform:translateX(-50%);
+  width:900px;height:700px;
+  background:radial-gradient(ellipse,rgba(98,84,232,0.08) 0%,transparent 65%);
+  pointer-events:none;z-index:0;
+}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 5vw;
+  background:rgba(244,244,248,0.90);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+}
+.logo{
+  font-family:var(--mono);font-size:14px;font-weight:500;
+  color:var(--accent);letter-spacing:2px;text-decoration:none;
+}
+.logo em{color:var(--text3);font-style:normal}
+.nav-btn{
+  background:var(--accent);color:#fff;
+  padding:8px 20px;border-radius:6px;
+  font-weight:700;font-size:13px;text-decoration:none;
+  transition:background .2s,transform .2s;
+}
+.nav-btn:hover{background:var(--accent2);transform:translateY(-1px)}
+
+/* ── HERO ── */
+.hero{
+  min-height:100vh;
+  display:flex;flex-direction:column;justify-content:center;
+  padding:130px 5vw 80px;
+  position:relative;z-index:1;
+}
+
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--mono);font-size:11px;letter-spacing:3px;
+  color:var(--accent2);text-transform:uppercase;
+  margin-bottom:36px;
+  background:rgba(98,84,232,0.08);
+  border:1px solid rgba(98,84,232,0.15);
+  padding:6px 14px;border-radius:20px;
+  width:fit-content;
+  opacity:0;animation:up .6s ease forwards .1s;
+}
+.eyebrow::before{
+  content:'';width:6px;height:6px;border-radius:50%;
+  background:var(--accent2);flex-shrink:0;
+}
+
+.hero-title{
+  font-size:clamp(36px,6.5vw,80px);
+  font-weight:800;
+  line-height:1.55;
+  margin-bottom:10px;
+  opacity:0;animation:up .6s ease forwards .25s;
+}
+.t1{color:var(--text);display:block}
+.t2{color:var(--accent);display:block}
+
+.hero-divider{
+  width:48px;height:3px;
+  background:var(--accent);border-radius:2px;
+  margin:24px 0 28px;
+  opacity:0;animation:up .6s ease forwards .38s;
+}
+
+.hero-sub{
+  font-size:clamp(15px,1.8vw,18px);
+  color:var(--text2);
+  max-width:500px;
+  margin-bottom:44px;
+  font-weight:400;
+  line-height:1.8;
+  opacity:0;animation:up .6s ease forwards .5s;
+}
+
+.hero-cta{
+  display:flex;gap:12px;flex-wrap:wrap;
+  opacity:0;animation:up .6s ease forwards .62s;
+}
+.btn-main{
+  display:inline-flex;align-items:center;gap:10px;
+  background:var(--accent);color:#fff;
+  padding:14px 30px;border-radius:8px;
+  font-weight:700;font-size:15px;text-decoration:none;
+  transition:all .2s;box-shadow:0 4px 20px rgba(98,84,232,0.25);
+}
+.btn-main:hover{background:var(--accent2);transform:translateY(-2px);box-shadow:0 6px 24px rgba(98,84,232,0.3)}
+.btn-out{
+  display:inline-flex;align-items:center;gap:8px;
+  background:transparent;color:var(--text2);
+  padding:14px 22px;border-radius:8px;
+  border:1px solid var(--border2);
+  font-size:14px;text-decoration:none;transition:all .2s;
+}
+.btn-out:hover{border-color:var(--accent);color:var(--accent)}
+
+.stats{
+  display:flex;gap:40px;flex-wrap:wrap;
+  margin-top:52px;padding-top:36px;
+  border-top:1px solid var(--border);
+  opacity:0;animation:up .6s ease forwards .75s;
+}
+.sv{
+  font-family:var(--mono);font-size:28px;font-weight:500;
+  color:var(--accent);line-height:1;margin-bottom:5px;
+}
+.sl{font-size:12px;color:var(--text3)}
+
+/* ── SECTION BASE ── */
+.sec{padding:96px 5vw;position:relative;z-index:1}
+.sec-tag{
+  font-family:var(--mono);font-size:10px;letter-spacing:4px;
+  color:var(--accent2);text-transform:uppercase;margin-bottom:14px;
+}
+.sec-h{
+  font-size:clamp(22px,3.5vw,40px);font-weight:800;
+  line-height:1.2;max-width:580px;margin-bottom:52px;
+}
+.sec-h em{font-style:normal;color:var(--red)}
+
+/* ── PAIN POINTS ── */
+.pain-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(270px,1fr));
+  gap:12px;
+}
+.pain-card{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:32px 28px;
+  position:relative;overflow:hidden;
+  transition:border-color .3s,box-shadow .3s,transform .3s;
+}
+.pain-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:var(--red);border-radius:3px 3px 0 0;
+  transform:scaleX(0);transform-origin:left;
+  transition:transform .35s ease;
+}
+.pain-card:hover{
+  border-color:rgba(192,57,43,0.2);
+  box-shadow:0 4px 24px rgba(192,57,43,0.08);
+  transform:translateY(-2px);
+}
+.pain-card:hover::before{transform:scaleX(1)}
+.pn{
+  font-family:var(--mono);font-size:40px;font-weight:500;
+  color:rgba(0,0,0,0.05);line-height:1;margin-bottom:14px;
+}
+.pq{font-size:16px;font-weight:700;margin-bottom:8px;line-height:1.35;color:var(--text)}
+.pd{font-size:13px;color:var(--text2);line-height:1.7;font-weight:400}
+
+/* ── QUOTE ── */
+.quote-wrap{
+  padding:72px 5vw;
+  background:var(--accent);
+  position:relative;z-index:1;overflow:hidden;
+}
+.quote-wrap::before{
+  content:'';position:absolute;
+  right:-100px;top:-100px;
+  width:400px;height:400px;
+  border-radius:50%;
+  background:rgba(255,255,255,0.05);
+}
+.big-q{
+  font-size:clamp(24px,4vw,52px);font-weight:800;
+  line-height:1.15;max-width:720px;color:#fff;
+}
+.big-q .strike{text-decoration:line-through;opacity:.35;font-weight:300}
+.big-q .hl{color:var(--accent3)}
+
+/* ── FEATURES ── */
+.feat-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(270px,1fr));
+  gap:12px;
+}
+.feat-item{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:32px 28px;
+  transition:border-color .3s,box-shadow .3s,transform .3s;
+}
+.feat-item:hover{
+  border-color:rgba(98,84,232,0.25);
+  box-shadow:0 4px 24px rgba(98,84,232,0.08);
+  transform:translateY(-2px);
+}
+.feat-icon{
+  width:44px;height:44px;
+  background:rgba(98,84,232,0.1);border:1px solid rgba(98,84,232,0.15);
+  border-radius:10px;display:flex;align-items:center;justify-content:center;
+  font-size:20px;margin-bottom:18px;
+}
+.fn{font-size:15px;font-weight:700;margin-bottom:8px;color:var(--text)}
+.fd{font-size:13px;color:var(--text2);line-height:1.7}
+
+/* ── CTA FINAL ── */
+.cta-sec{
+  padding:120px 5vw;text-align:center;
+  position:relative;z-index:1;overflow:hidden;
+}
+.cta-bg-circle{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:600px;height:600px;border-radius:50%;
+  background:radial-gradient(circle,rgba(98,84,232,0.07),transparent 70%);
+  pointer-events:none;
+}
+.cta-tag{
+  font-family:var(--mono);font-size:10px;letter-spacing:4px;
+  color:var(--accent2);text-transform:uppercase;margin-bottom:20px;
+}
+.cta-h{
+  font-size:clamp(30px,5vw,60px);font-weight:800;
+  line-height:1.1;margin-bottom:18px;color:var(--text);
+}
+.cta-h span{color:var(--accent)}
+.cta-sub{font-size:17px;color:var(--text2);margin-bottom:44px;font-weight:400}
+.cta-note{margin-top:16px;font-size:12px;color:var(--text3);font-family:var(--mono)}
+
+/* ── FOOTER ── */
+footer{
+  padding:24px 5vw;border-top:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;
+  flex-wrap:wrap;gap:10px;position:relative;z-index:1;
+}
+.fb{font-family:var(--mono);font-size:12px;color:var(--accent);letter-spacing:2px}
+.fc{font-size:12px;color:var(--text3)}
+
+/* ── ANIMATIONS ── */
+@keyframes up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+@media(max-width:600px){
+  .hero-cta{flex-direction:column}
+  .btn-main,.btn-out{justify-content:center;text-align:center}
+  .stats{gap:24px}
+  .hero-title{font-size:clamp(34px,9vw,54px)}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="#">CARDEST<em>CO</em></a>
+  <a class="nav-btn" href="https://cardestco.com" target="_blank">เข้าใช้งาน →</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="eyebrow">ระบบจัดการการ์ดครบวงจร</div>
+  <h1 class="hero-title">
+    <span class="t1">รู้ต้นทุนทุกใบที่ขาย</span>
+    <span class="t2">รู้กำไรทุกใบที่ได้</span>
+  </h1>
+  <div class="hero-divider"></div>
+  <p class="hero-sub">
+    ระบบหลังบ้านสำหรับร้านการ์ดและนักสะสม — ติดตามสต็อก วิเคราะห์กำไร รู้ว่าการ์ดใบไหนทำเงินให้คุณจริงๆ
+  </p>
+  <div class="hero-cta">
+    <a class="btn-main" href="https://cardestco.com" target="_blank">
+      เริ่มใช้งานฟรี
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+    <a class="btn-out" href="#pain">ดูว่าแก้ปัญหาอะไร</a>
+  </div>
+  <div class="stats reveal">
+    <div><div class="sv">100%</div><div class="sl">เห็นกำไรจริงทุกออเดอร์</div></div>
+    <div><div class="sv">PO</div><div class="sl">ติดตามใบสั่งซื้อทุกใบ</div></div>
+    <div><div class="sv">Live</div><div class="sl">สต็อกอัพเดทแบบเรียลไทม์</div></div>
+  </div>
+</section>
+
+<!-- PAIN POINTS -->
+<section class="sec" id="pain" style="background:var(--bg3)">
+  <p class="sec-tag reveal">ปัญหาที่คนขายการ์ดเจอ</p>
+  <h2 class="sec-h reveal">ขายมาหลายปี<br>แต่ยังตอบไม่ได้ว่า<em>กำไรหรือขาดทุน?</em></h2>
+  <div class="pain-grid">
+    <div class="pain-card reveal"><div class="pn">01</div><div class="pq">ซื้อมา ฿500 ขายไป ฿480 — รู้ตัวไหม?</div><div class="pd">ไม่มีระบบติดตามต้นทุนต่อใบ ทำให้คิดว่ากำไร แต่จริงๆ ขาดทุนเงียบๆ มาตลอด</div></div>
+    <div class="pain-card reveal"><div class="pn">02</div><div class="pq">การ์ดค้างสต็อกนานแค่ไหนแล้ว?</div><div class="pd">การ์ดบางใบวางอยู่มาหลายเดือน เงินจมในสต็อกโดยไม่รู้ตัว ไม่รู้ว่าควรลดราคาหรือรอ</div></div>
+    <div class="pain-card reveal"><div class="pn">03</div><div class="pq">แบรนด์ไหนทำเงินให้จริงๆ?</div><div class="pd">ขาย Topps บ้าง Panini บ้าง แต่ไม่เคยรู้ว่า Margin จริงๆ ของแต่ละแบรนด์คือเท่าไร</div></div>
+    <div class="pain-card reveal"><div class="pn">04</div><div class="pq">ค่าซอง ค่ากล่อง ค่าส่ง — หายไปไหน?</div><div class="pd">ต้นทุนแฝงที่ไม่เคยบันทึก รวมกันแล้วกินกำไรไปหลายพันต่อเดือนโดยไม่รู้ตัว</div></div>
+    <div class="pain-card reveal"><div class="pn">05</div><div class="pq">รู้ไหมว่าขายการ์ดใบไหนดีสุดเดือนนี้?</div><div class="pd">ไม่มีข้อมูล Top Seller ก็เดา ทำให้สั่งซื้อพลาด ซื้อเยอะเกิน หรือขาดสต็อก</div></div>
+    <div class="pain-card reveal"><div class="pn">06</div><div class="pq">ใครคือลูกค้า VIP ของร้านคุณ?</div><div class="pd">ไม่มีประวัติลูกค้า ไม่รู้ว่าใครทำรายได้หลักให้ร้าน พลาดโอกาสดูแลคนที่ควรดูแลที่สุด</div></div>
+  </div>
+</section>
+
+<!-- QUOTE -->
+<section class="quote-wrap">
+  <p class="big-q reveal">
+    <span class="strike">เดา&nbsp;</span><span class="hl">รู้จริง</span><br>
+    ด้วยตัวเลขจากทุกออเดอร์
+  </p>
+</section>
+
+<!-- FEATURES -->
+<section class="sec" id="features">
+  <p class="sec-tag reveal">ฟีเจอร์ทั้งหมด</p>
+  <h2 class="sec-h reveal" style="margin-bottom:40px">ทุกอย่างที่ต้องการ<br>อยู่ในที่เดียว</h2>
+  <div class="feat-grid">
+    <div class="feat-item reveal"><div class="feat-icon">📦</div><div class="fn">จัดการสต็อกการ์ด</div><div class="fd">เพิ่ม แก้ไข ติดตามจำนวนการ์ดทุกใบ รองรับ Graded (Gem Mint, Auto, Authentic) พร้อมรูปถ่าย</div></div>
+    <div class="feat-item reveal"><div class="feat-icon">💰</div><div class="fn">วิเคราะห์กำไรต่อการ์ด</div><div class="fd">รู้ต้นทุน ราคาขาย และ Margin ของทุกใบ หักค่าใช้จ่ายแฝงได้ เห็น Net Profit จริง</div></div>
+    <div class="feat-item reveal"><div class="feat-icon">📋</div><div class="fn">ระบบใบสั่งซื้อ (PO)</div><div class="fd">สร้าง PO ติดตามสถานะ รองรับข้อมูลผู้ขาย สภาพการ์ด ยกเลิกได้โดยสต็อกปรับอัตโนมัติ</div></div>
+    <div class="feat-item reveal"><div class="feat-icon">🛒</div><div class="fn">บันทึกการขาย</div><div class="fd">ขายหลายใบในออเดอร์เดียว เลือกช่องทาง บันทึกค่าใช้จ่ายแฝง สต็อกลดอัตโนมัติ</div></div>
+    <div class="feat-item reveal"><div class="feat-icon">👥</div><div class="fn">ระบบลูกค้า</div><div class="fd">ดูประวัติการซื้อ ยอดรวม แบรนด์ที่ชอบ และ Tier ลูกค้าตามยอดสะสม</div></div>
+    <div class="feat-item reveal"><div class="feat-icon">📊</div><div class="fn">Dashboard & Reports</div><div class="fd">Revenue, Gross Margin, Net Profit, Top Sellers, Aging Report — ดูได้ตามช่วงเวลา</div></div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-sec">
+  <div class="cta-bg-circle"></div>
+  <p class="cta-tag reveal">พร้อมแล้วหรือยัง</p>
+  <h2 class="cta-h reveal">หยุดเดา<br><span>เริ่มรู้จริง</span></h2>
+  <p class="cta-sub reveal">เริ่มใช้ได้ทันที ไม่ต้องติดตั้ง</p>
+  <div class="reveal">
+    <a class="btn-main" href="https://cardestco.com" target="_blank" style="display:inline-flex;font-size:17px;padding:16px 44px">
+      เข้าใช้งาน CardestCo
+      <svg width="18" height="18" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+    <p class="cta-note">ทดลองใช้ฟรี · ไม่ต้องใส่บัตรเครดิต</p>
+  </div>
+</section>
+
+<footer>
+  <div class="fb">CARDESTCO</div>
+  <div class="fc">© 2026 CardestCo · ระบบจัดการการ์ดครบวงจร</div>
+</footer>
+
+<script>
+const obs = new IntersectionObserver(entries => {
+  entries.forEach((e,i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i * 60)
+      obs.unobserve(e.target)
+    }
+  })
+}, {threshold:0.08})
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el))
+</script>
+</body>
+</html>
